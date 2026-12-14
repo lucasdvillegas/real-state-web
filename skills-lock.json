@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "laravel-crud": {
+      "commit": "a94cf13ddfb95dea6cd34a57c2724c17e4686923",
+      "computedHash": "e063cd597b4bf43be8c4bade15050d7e6dfa7fca418ebd6241f5af27a45a1a7e",
+      "skillPath": "skills/laravel-crud/SKILL.md",
+      "source": "lucasdvillegas/laravel-crud-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
