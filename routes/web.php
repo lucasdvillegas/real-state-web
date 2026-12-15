@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\OperationTypeController;
+use App\Http\Controllers\PropertyTypeController;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'Welcome')->name('home');
@@ -10,6 +11,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::resource('operationTypes', OperationTypeController::class)
         ->parameters(['operationTypes' => 'operationType'])
+        ->only(['index', 'store', 'update', 'destroy']);
+
+    Route::resource('propertyTypes', PropertyTypeController::class)
+        ->parameters(['propertyTypes' => 'propertyType'])
         ->only(['index', 'store', 'update', 'destroy']);
 });
 
