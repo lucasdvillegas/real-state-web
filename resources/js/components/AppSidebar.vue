@@ -6,8 +6,10 @@ import {
     Building2,
     FolderGit2,
     LayoutGrid,
+    ListChecks,
 } from '@lucide/vue';
 import OperationTypeController from '@/actions/App/Http/Controllers/OperationTypeController';
+import PropertyFeatureController from '@/actions/App/Http/Controllers/PropertyFeatureController';
 import PropertyTypeController from '@/actions/App/Http/Controllers/PropertyTypeController';
 import AppLogo from '@/components/AppLogo.vue';
 import NavFooter from '@/components/NavFooter.vue';
@@ -40,6 +42,11 @@ const mainNavItems: NavItem[] = [
         title: 'Tipos de Inmueble',
         href: PropertyTypeController.index(),
         icon: Building2,
+    },
+    {
+        title: 'Características',
+        href: PropertyFeatureController.index(),
+        icon: ListChecks,
     },
 ];
 
