@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\OperationTypeController;
+use App\Http\Controllers\PropertyFeatureController;
 use App\Http\Controllers\PropertyTypeController;
 use Illuminate\Support\Facades\Route;
 
@@ -15,6 +16,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::resource('propertyTypes', PropertyTypeController::class)
         ->parameters(['propertyTypes' => 'propertyType'])
+        ->only(['index', 'store', 'update', 'destroy']);
+
+    Route::resource('propertyFeatures', PropertyFeatureController::class)
+        ->parameters(['propertyFeatures' => 'propertyFeature'])
         ->only(['index', 'store', 'update', 'destroy']);
 });
 
