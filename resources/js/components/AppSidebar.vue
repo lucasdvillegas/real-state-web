@@ -5,10 +5,12 @@ import {
     BookOpen,
     Building2,
     FolderGit2,
+    House,
     LayoutGrid,
     ListChecks,
 } from '@lucide/vue';
 import OperationTypeController from '@/actions/App/Http/Controllers/OperationTypeController';
+import PropertyController from '@/actions/App/Http/Controllers/PropertyController';
 import PropertyFeatureController from '@/actions/App/Http/Controllers/PropertyFeatureController';
 import PropertyTypeController from '@/actions/App/Http/Controllers/PropertyTypeController';
 import AppLogo from '@/components/AppLogo.vue';
@@ -32,6 +34,11 @@ const mainNavItems: NavItem[] = [
         title: 'Dashboard',
         href: dashboard(),
         icon: LayoutGrid,
+    },
+    {
+        title: 'Inmuebles',
+        href: PropertyController.index(),
+        icon: House,
     },
     {
         title: 'Tipos de Operación',
