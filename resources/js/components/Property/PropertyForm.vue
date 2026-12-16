@@ -1,15 +1,15 @@
 <script setup lang="ts">
-import { Link, router } from "@inertiajs/vue3";
-import type { AcceptableValue } from "reka-ui";
-import { useForm } from "vee-validate";
-import { computed, ref, watch } from "vue";
-import { toast } from "vue-sonner";
-import * as yup from "yup";
-import PropertyController from "@/actions/App/Http/Controllers/PropertyController";
-import InputError from "@/components/InputError.vue";
-import PropertyFeaturesEditor from "@/components/Property/PropertyFeaturesEditor.vue";
-import PropertyImagesUploader from "@/components/Property/PropertyImagesUploader.vue";
-import { Button } from "@/components/ui/button";
+import { Link, router } from '@inertiajs/vue3';
+import type { AcceptableValue } from 'reka-ui';
+import { useForm } from 'vee-validate';
+import { computed, ref, watch } from 'vue';
+import { toast } from 'vue-sonner';
+import * as yup from 'yup';
+import PropertyController from '@/actions/App/Http/Controllers/PropertyController';
+import InputError from '@/components/InputError.vue';
+import PropertyFeaturesEditor from '@/components/Property/PropertyFeaturesEditor.vue';
+import PropertyImagesUploader from '@/components/Property/PropertyImagesUploader.vue';
+import { Button } from '@/components/ui/button';
 import {
     Card,
     CardContent,
@@ -17,18 +17,18 @@ import {
     CardFooter,
     CardHeader,
     CardTitle,
-} from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+} from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import {
     Select,
     SelectContent,
     SelectItem,
     SelectTrigger,
     SelectValue,
-} from "@/components/ui/select";
-import { Spinner } from "@/components/ui/spinner";
-import { Textarea } from "@/components/ui/textarea";
+} from '@/components/ui/select';
+import { Spinner } from '@/components/ui/spinner';
+import { Textarea } from '@/components/ui/textarea';
 import type {
     CurrencyOption,
     OperationTypeOption,
@@ -38,7 +38,7 @@ import type {
     PropertyImageItem,
     PropertyStatusOption,
     PropertyTypeOption,
-} from "@/types/property";
+} from '@/types/property';
 
 const props = defineProps<{
     property?: PropertyFormData | null;
@@ -56,27 +56,27 @@ const schema = yup.object({
     title: yup
         .string()
         .trim()
-        .required("El título es obligatorio.")
-        .max(20, "El título no puede superar los 20 caracteres."),
+        .required('El título es obligatorio.')
+        .max(20, 'El título no puede superar los 20 caracteres.'),
     description: yup
         .string()
         .trim()
-        .required("La descripción es obligatoria.")
-        .max(255, "La descripción no puede superar los 255 caracteres."),
+        .required('La descripción es obligatoria.')
+        .max(255, 'La descripción no puede superar los 255 caracteres.'),
     address: yup
         .string()
         .trim()
-        .required("La dirección es obligatoria.")
-        .max(20, "La dirección no puede superar los 20 caracteres."),
+        .required('La dirección es obligatoria.')
+        .max(20, 'La dirección no puede superar los 20 caracteres.'),
     price: yup
         .string()
         .trim()
-        .required("El precio es obligatorio.")
+        .required('El precio es obligatorio.')
         .test(
-            "price-format",
-            "Ingresá un precio válido mayor a 0 con hasta 2 decimales.",
+            'price-format',
+            'Ingresá un precio válido mayor a 0 con hasta 2 decimales.',
             (value) => {
-                const price = String(value ?? "");
+                const price = String(value ?? '');
 
                 return (
                     /^\d{1,10}(\.\d{1,2})?$/.test(price) && Number(price) > 0
@@ -85,36 +85,36 @@ const schema = yup.object({
         ),
     property_type_code: yup
         .string()
-        .required("Seleccioná un tipo de inmueble."),
+        .required('Seleccioná un tipo de inmueble.'),
     operation_type_code: yup
         .string()
-        .required("Seleccioná un tipo de operación."),
-    currency_code: yup.string().required("Seleccioná una moneda."),
-    status_code: yup.string().required("Seleccioná un estado."),
+        .required('Seleccioná un tipo de operación.'),
+    currency_code: yup.string().required('Seleccioná una moneda.'),
+    status_code: yup.string().required('Seleccioná un estado.'),
 });
 
 const { handleSubmit, defineField, errors, setErrors } = useForm({
     validationSchema: schema,
     initialValues: {
-        title: props.property?.title ?? "",
-        description: props.property?.description ?? "",
-        address: props.property?.address ?? "",
-        price: props.property?.price ?? "",
-        property_type_code: props.property?.property_type_code ?? "",
-        operation_type_code: props.property?.operation_type_code ?? "",
-        currency_code: props.property?.currency_code ?? "",
-        status_code: props.property?.status_code ?? "",
+        title: props.property?.title ?? '',
+        description: props.property?.description ?? '',
+        address: props.property?.address ?? '',
+        price: props.property?.price ?? '',
+        property_type_code: props.property?.property_type_code ?? '',
+        operation_type_code: props.property?.operation_type_code ?? '',
+        currency_code: props.property?.currency_code ?? '',
+        status_code: props.property?.status_code ?? '',
     },
 });
 
-const [title] = defineField("title");
-const [description] = defineField("description");
-const [address] = defineField("address");
-const [price] = defineField("price");
-const [propertyTypeCode] = defineField("property_type_code");
-const [operationTypeCode] = defineField("operation_type_code");
-const [currencyCode] = defineField("currency_code");
-const [statusCode] = defineField("status_code");
+const [title] = defineField('title');
+const [description] = defineField('description');
+const [address] = defineField('address');
+const [price] = defineField('price');
+const [propertyTypeCode] = defineField('property_type_code');
+const [operationTypeCode] = defineField('operation_type_code');
+const [currencyCode] = defineField('currency_code');
+const [statusCode] = defineField('status_code');
 
 const features = ref<PropertyFeatureRow[]>(
     props.property?.features.map((feature) => ({ ...feature })) ?? [],
@@ -124,7 +124,7 @@ const images = ref<PropertyImageItem[]>(
     props.property?.images.map((image) => ({
         id: image.id,
         url: image.url,
-        alt: image.alt ?? "",
+        alt: image.alt ?? '',
         isPrimary: image.is_primary,
     })) ?? [],
 );
@@ -142,12 +142,12 @@ watch(operationTypeCode, () => {
     if (
         !statusOptions.value.some((status) => status.code === statusCode.value)
     ) {
-        statusCode.value = "";
+        statusCode.value = '';
     }
 });
 
 function selectedValue(selected: AcceptableValue): string {
-    return selected === null || selected === undefined ? "" : String(selected);
+    return selected === null || selected === undefined ? '' : String(selected);
 }
 
 function onPropertyTypeChange(selected: AcceptableValue): void {
@@ -168,20 +168,20 @@ function onStatusChange(selected: AcceptableValue): void {
 
 function validateCustomFields(): boolean {
     if (features.value.length === 0) {
-        featureError.value = "Agregá al menos una característica.";
-    } else if (features.value.some((feature) => feature.value.trim() === "")) {
-        featureError.value = "El valor de cada característica es obligatorio.";
+        featureError.value = 'Agregá al menos una característica.';
+    } else if (features.value.some((feature) => feature.value.trim() === '')) {
+        featureError.value = 'El valor de cada característica es obligatorio.';
     } else {
         featureError.value = null;
     }
 
     if (images.value.length === 0) {
-        imageError.value = "Seleccioná al menos una imagen.";
+        imageError.value = 'Seleccioná al menos una imagen.';
     } else if (images.value.length > 10) {
-        imageError.value = "El inmueble puede tener hasta 10 imágenes.";
+        imageError.value = 'El inmueble puede tener hasta 10 imágenes.';
     } else if (images.value.some((image) => image.alt.trim().length > 20)) {
         imageError.value =
-            "El texto alternativo no puede superar los 20 caracteres.";
+            'El texto alternativo no puede superar los 20 caracteres.';
     } else {
         imageError.value = null;
     }
@@ -194,7 +194,7 @@ const submit = handleSubmit((values) => {
     imageError.value = null;
 
     if (!validateCustomFields()) {
-        toast.error("Revisá los campos del formulario.");
+        toast.error('Revisá los campos del formulario.');
 
         return;
     }
@@ -203,7 +203,7 @@ const submit = handleSubmit((values) => {
 
     const existingItems = images.value.filter(
         (image): image is PropertyImageItem & { id: number } =>
-            typeof image.id === "number",
+            typeof image.id === 'number',
     );
     const newItems = images.value.filter(
         (image): image is PropertyImageItem & { file: File } =>
@@ -216,7 +216,7 @@ const submit = handleSubmit((values) => {
         title: values.title.trim(),
         description: values.description.trim(),
         address: values.address.trim(),
-        price: String(values.price ?? "").trim(),
+        price: String(values.price ?? '').trim(),
         property_type_code: values.property_type_code,
         operation_type_code: values.operation_type_code,
         currency_code: values.currency_code,
@@ -242,7 +242,7 @@ const submit = handleSubmit((values) => {
             setErrors(serverErrors);
 
             const featureServerError = Object.entries(serverErrors).find(
-                ([key]) => key.startsWith("features"),
+                ([key]) => key.startsWith('features'),
             )?.[1];
 
             if (featureServerError) {
@@ -251,16 +251,16 @@ const submit = handleSubmit((values) => {
 
             const imageServerError = Object.entries(serverErrors).find(
                 ([key]) =>
-                    key.startsWith("images") ||
-                    key.startsWith("new_image_alts") ||
-                    key.startsWith("existing_images"),
+                    key.startsWith('images') ||
+                    key.startsWith('new_image_alts') ||
+                    key.startsWith('existing_images'),
             )?.[1];
 
             if (imageServerError) {
                 imageError.value = imageServerError;
             }
 
-            toast.error("Revisá los campos del formulario.");
+            toast.error('Revisá los campos del formulario.');
         },
         onFinish: () => {
             saving.value = false;
@@ -270,7 +270,7 @@ const submit = handleSubmit((values) => {
     if (props.property) {
         router.post(
             PropertyController.update.url(props.property.id),
-            { _method: "put", ...payload },
+            { _method: 'put', ...payload },
             options,
         );
     } else {
@@ -283,13 +283,13 @@ const submit = handleSubmit((values) => {
     <Card class="m-4 flex h-full flex-col shadow-none">
         <CardHeader>
             <CardTitle>
-                {{ isEditing ? "Editar inmueble" : "Nuevo inmueble" }}
+                {{ isEditing ? 'Editar inmueble' : 'Nuevo inmueble' }}
             </CardTitle>
             <CardDescription>
                 {{
                     isEditing
-                        ? "Modificá la información del inmueble."
-                        : "Completá la información del nuevo inmueble."
+                        ? 'Modificá la información del inmueble.'
+                        : 'Completá la información del nuevo inmueble.'
                 }}
             </CardDescription>
         </CardHeader>
@@ -543,7 +543,7 @@ const submit = handleSubmit((values) => {
         <CardFooter class="flex justify-end gap-4 p-4">
             <Button type="submit" form="property-form" :disabled="saving">
                 <Spinner v-if="saving" />
-                {{ isEditing ? "Actualizar" : "Guardar" }}
+                {{ isEditing ? 'Actualizar' : 'Guardar' }}
             </Button>
 
             <Button as-child variant="outline" :disabled="saving">
