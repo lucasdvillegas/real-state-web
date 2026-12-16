@@ -4,9 +4,19 @@ use App\Http\Controllers\OperationTypeController;
 use App\Http\Controllers\PropertyController;
 use App\Http\Controllers\PropertyFeatureController;
 use App\Http\Controllers\PropertyTypeController;
+use App\Http\Controllers\Site\HomeController;
+use App\Http\Controllers\Site\PropertyController as SitePropertyController;
+use App\Models\Property;
+use App\Models\PropertyType;
 use Illuminate\Support\Facades\Route;
 
-Route::inertia('/', 'Welcome')->name('home');
+Route::get('/', HomeController::class)->name('home');
+Route::get('nosotros', fn () => view('site.about', [
+    'propertiesCount' => Property::query()->publiclyVisible()->count(),
+    'propertyTypesCount' => PropertyType::query()->count(),
+]))->name('about');
+Route::get('propiedades', [SitePropertyController::class, 'index'])->name('site.properties.index');
+Route::get('propiedades/{property:slug}', [SitePropertyController::class, 'show'])->name('site.properties.show');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::inertia('dashboard', 'Dashboard')->name('dashboard');

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -46,6 +47,33 @@ class Property extends Model
         return [
             'price' => 'decimal:2',
         ];
+    }
+
+    /**
+     * Solo se muestran públicamente los inmuebles que no están vendidos ni alquilados.
+     *
+     * @param  Builder<Property>  $query
+     */
+    public function scopePubliclyVisible(Builder $query): void
+    {
+        $query->whereNotIn('status_code', PropertyStatus::hiddenCodes());
+    }
+
+    public function isPubliclyVisible(): bool
+    {
+        return ! in_array($this->status_code, PropertyStatus::hiddenCodes(), true);
+    }
+
+    /**
+     * Precio formateado para mostrar en el sitio público: moneda + separador de miles.
+     * Si el precio es entero no muestra decimales; si tiene centavos muestra 2.
+     */
+    public function formattedPrice(): string
+    {
+        $price = (float) $this->price;
+        $decimals = floor($price) === $price ? 0 : 2;
+
+        return $this->currency_code.' '.number_format($price, $decimals, ',', '.');
     }
 
     /**
