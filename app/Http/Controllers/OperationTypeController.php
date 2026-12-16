@@ -76,6 +76,15 @@ class OperationTypeController extends Controller
 
     public function destroy(OperationType $operationType): RedirectResponse
     {
+        if ($operationType->isInUse()) {
+            Inertia::flash('toast', [
+                'type' => 'error',
+                'message' => 'No se puede eliminar el tipo de operación porque está asignado a uno o más inmuebles.',
+            ]);
+
+            return to_route('operationTypes.index');
+        }
+
         $operationType->delete();
 
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Tipo de operación eliminado correctamente.']);

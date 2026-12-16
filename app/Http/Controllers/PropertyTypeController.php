@@ -76,6 +76,15 @@ class PropertyTypeController extends Controller
 
     public function destroy(PropertyType $propertyType): RedirectResponse
     {
+        if ($propertyType->isInUse()) {
+            Inertia::flash('toast', [
+                'type' => 'error',
+                'message' => 'No se puede eliminar el tipo de inmueble porque está asignado a uno o más inmuebles.',
+            ]);
+
+            return to_route('propertyTypes.index');
+        }
+
         $propertyType->delete();
 
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Tipo de inmueble eliminado correctamente.']);

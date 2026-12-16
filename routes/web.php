@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\OperationTypeController;
+use App\Http\Controllers\PropertyController;
 use App\Http\Controllers\PropertyFeatureController;
 use App\Http\Controllers\PropertyTypeController;
 use Illuminate\Support\Facades\Route;
@@ -21,6 +22,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::resource('propertyFeatures', PropertyFeatureController::class)
         ->parameters(['propertyFeatures' => 'propertyFeature'])
         ->only(['index', 'store', 'update', 'destroy']);
+
+    Route::resource('properties', PropertyController::class)
+        ->parameters(['properties' => 'property'])
+        ->except(['show']);
 });
 
 require __DIR__.'/settings.php';

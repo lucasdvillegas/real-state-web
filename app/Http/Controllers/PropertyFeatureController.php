@@ -79,6 +79,15 @@ class PropertyFeatureController extends Controller
 
     public function destroy(PropertyFeature $propertyFeature): RedirectResponse
     {
+        if ($propertyFeature->isInUse()) {
+            Inertia::flash('toast', [
+                'type' => 'error',
+                'message' => 'No se puede eliminar la característica porque está asignada a uno o más inmuebles.',
+            ]);
+
+            return to_route('propertyFeatures.index');
+        }
+
         $propertyFeature->delete();
 
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Característica eliminada correctamente.']);
