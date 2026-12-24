@@ -50,48 +50,74 @@ jobs:
           npm ci
           npm run build
 
-      - name: Prepare public storage directory
+      - name: Prepare deployment files
         run: |
-          mkdir -p public/storage
-          printf '*\n!.gitignore\n' > public/storage/.gitignore
+          rm -rf /tmp/deploy-site
+          mkdir -p /tmp/deploy-site
+          rsync -a \
+            --exclude='.git' \
+            --exclude='.github' \
+            --exclude='.agents' \
+            --exclude='.vscode' \
+            --exclude='.cursor' \
+            --exclude='node_modules' \
+            --exclude='vendor' \
+            --exclude='tests' \
+            --exclude='docs' \
+            --exclude='resources/js' \
+            --exclude='resources/css' \
+            --exclude='.env' \
+            --exclude='.env.backup' \
+            --exclude='.env.production' \
+            --exclude='public/deploy.php' \
+            --exclude='public/storage' \
+            --exclude='database/*.sqlite' \
+            --exclude='database/*.sql' \
+            --exclude='storage/logs/*.log' \
+            --exclude='storage/debugbar/*.json' \
+            --exclude='storage/inertia-devtools' \
+            --exclude='storage/app/public/properties' \
+            --exclude='bootstrap/cache/config.php' \
+            --exclude='bootstrap/cache/events.php' \
+            --exclude='bootstrap/cache/routes-*.php' \
+            --exclude='phpstan.neon' \
+            --exclude='phpunit.xml' \
+            --exclude='pint.json' \
+            --exclude='package.json' \
+            --exclude='package-lock.json' \
+            --exclude='pnpm-workspace.yaml' \
+            --exclude='tsconfig.json' \
+            --exclude='vite.config.ts' \
+            --exclude='components.json' \
+            --exclude='boost.json' \
+            --exclude='.editorconfig' \
+            --exclude='.gitattributes' \
+            --exclude='.npmrc' \
+            ./ /tmp/deploy-site/
+          mkdir -p /tmp/deploy-site/public/storage
+          printf '*\n!.gitignore\n' > /tmp/deploy-site/public/storage/.gitignore
+
+      - name: Install lftp
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y lftp
 
       - name: Deploy via FTP
-        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
-        with:
-          server: "${{ secrets.FTP_HOST || 'ftpupload.net' }}"
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          protocol: ftp
-          port: 21
-          local-dir: ./
-          server-dir: /htdocs/
-          dangerous-clean-slate: false
-          log-level: minimal
-          timeout: 60000
-          exclude: |
-            **/.git*
-            **/.git*/**
-            **/.github/**
-            **/.agents/**
-            **/.vscode/**
-            **/.cursor/**
-            **/node_modules/**
-            **/vendor/**
-            **/tests/**
-            **/docs/**
-            **/resources/js/**
-            **/resources/css/**
-            **/.env
-            **/.env.backup
-            **/.env.production
-            **/public/deploy.php
-            **/database/*.sqlite
-            **/database/*.sql
-            **/storage/logs/*.log
-            **/storage/debugbar/**
-            **/storage/inertia-devtools/**
-            **/storage/app/public/properties/**
-            **/public/storage/properties/**
-            **/bootstrap/cache/config.php
-            **/bootstrap/cache/events.php
-            **/bootstrap/cache/routes-*.php
+        timeout-minutes: 20
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST || 'ftpupload.net' }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          lftp --env-password -u "$FTP_USERNAME" "$FTP_HOST" -e "
+            set ftp:ssl-allow no;
+            set ftp:passive-mode true;
+            set ftp:list-options -a;
+            set xfer:clobber on;
+            set net:timeout 60;
+            set net:max-retries 5;
+            set net:reconnect-interval-base 5;
+            mirror -R --no-perms --parallel=2 --verbose=1 /tmp/deploy-site/ /htdocs/;
+            bye
+          "
