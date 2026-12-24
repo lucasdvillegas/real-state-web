@@ -1,0 +1,94 @@
+name: Deploy to InfinityFree
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-infinityfree
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: '8.4'
+          tools: composer:v2
+          coverage: none
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install PHP dependencies
+        run: composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist
+
+      - name: Prepare build environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate --ansi
+
+      - name: Build frontend assets
+        run: |
+          npm ci
+          npm run build
+
+      - name: Prepare public storage directory
+        run: |
+          mkdir -p public/storage
+          printf '*\n!.gitignore\n' > public/storage/.gitignore
+
+      - name: Deploy via FTP
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
+        with:
+          server: "${{ secrets.FTP_HOST || 'ftpupload.net' }}"
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftp
+          port: 21
+          local-dir: ./
+          server-dir: /htdocs/
+          dangerous-clean-slate: false
+          log-level: minimal
+          timeout: 60000
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/.github/**
+            **/.agents/**
+            **/.vscode/**
+            **/.cursor/**
+            **/node_modules/**
+            **/tests/**
+            **/docs/**
+            **/.env
+            **/.env.backup
+            **/.env.production
+            **/public/deploy.php
+            **/database/*.sqlite
+            **/database/*.sql
+            **/storage/logs/*.log
+            **/storage/debugbar/**
+            **/storage/inertia-devtools/**
+            **/storage/app/public/properties/**
+            **/public/storage/properties/**
+            **/bootstrap/cache/config.php
+            **/bootstrap/cache/events.php
+            **/bootstrap/cache/routes-*.php

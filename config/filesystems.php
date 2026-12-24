@@ -40,7 +40,9 @@ return [
 
         'public' => [
             'driver' => 'local',
-            'root' => storage_path('app/public'),
+            // Se guarda directamente en public/storage para funcionar también
+            // en hostings compartidos donde storage:link/symlink no están disponibles.
+            'root' => public_path('storage'),
             'url' => rtrim((string) env('APP_URL', 'http://localhost'), '/').'/storage',
             'visibility' => 'public',
             'throw' => false,
@@ -74,7 +76,8 @@ return [
     */
 
     'links' => [
-        public_path('storage') => storage_path('app/public'),
+        // Vacío intencionalmente: el disco "public" apunta directo a public/storage.
+        // Así no se necesita ejecutar storage:link ni usar symlink().
     ],
 
 ];

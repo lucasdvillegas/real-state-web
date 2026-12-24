@@ -5,6 +5,8 @@
 /public/fonts-manifest.dev.json
 /public/hot
 /public/storage
+/public/deploy.php
+/.ftp-deploy-sync-state.json
 /storage/*.key
 /storage/pail
 /resources/js/actions
