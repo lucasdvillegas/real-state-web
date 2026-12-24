@@ -76,8 +76,11 @@ jobs:
             **/.vscode/**
             **/.cursor/**
             **/node_modules/**
+            **/vendor/**
             **/tests/**
             **/docs/**
+            **/resources/js/**
+            **/resources/css/**
             **/.env
             **/.env.backup
             **/.env.production
